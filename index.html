@@ -1,0 +1,937 @@
+<!--
+  ============================================================
+  WHAT IS AN HTML FILE?
+  An HTML file is just a text file that a browser reads and
+  turns into a visual page. It has 3 main parts:
+    1. HEAD   — invisible settings (fonts, colors, rules)
+    2. BODY   — the actual visible content
+    3. SCRIPT — JavaScript logic that runs in the browser
+  ============================================================
+-->
+
+<!-- This tells the browser: "this is a modern HTML5 file" -->
+<!DOCTYPE html>
+
+<!-- The root element. lang="en" tells search engines the language -->
+<html lang="en">
+
+
+<!-- ============================================================
+     HEAD SECTION
+     Nothing in here is visible on the page.
+     It's all configuration: title, fonts, and CSS styles.
+     ============================================================ -->
+<head>
+
+  <!-- Tells the browser to use UTF-8 encoding (supports all characters, emojis, etc.) -->
+  <meta charset="UTF-8" />
+
+  <!-- Makes the page responsive on phones.
+       width=device-width → use the phone's actual screen width
+       initial-scale=1.0  → don't zoom in or out by default -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <!-- The text shown in the browser tab -->
+  <title>KinoDesKats — Portfolio</title>
+
+  <!-- Load two custom fonts from Google Fonts (free):
+       - Syne       → used for big headings (bold, geometric)
+       - DM Mono    → used for body text (looks like code, very clean)
+       wght@400;600;700;800 means: load these 4 weight variations -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+
+
+  <!-- ============================================================
+       CSS (Cascading Style Sheets)
+       This is where ALL the visual design lives.
+       CSS tells the browser: "make this element look like THIS"
+       Format is always:   selector { property: value; }
+       ============================================================ -->
+  <style>
+
+    /* ── CSS VARIABLES (Design Tokens) ─────────────────────────
+       :root means "the whole page".
+       We define variables here once, then reuse them everywhere.
+       If you want to change the accent color, you only change it HERE
+       and it updates everywhere automatically.
+       Think of it like constants in Python:  ACCENT = "#7b5ea7"
+    ───────────────────────────────────────────────────────────── */
+    :root {
+      --bg:        #0a0a0f;   /* Main background — very dark navy/black */
+      --bg2:       #10101a;   /* Slightly lighter dark — used for cards */
+      --bg3:       #16162a;   /* Even lighter — for hover states */
+      --accent:    #7b5ea7;   /* Main purple — used for buttons, borders */
+      --accent2:   #a78bda;   /* Lighter purple — used for labels, icons */
+      --accent3:   #c9b8f0;   /* Very light lavender — used for highlights */
+      --text:      #e8e6f0;   /* Main text color — off-white, easy on eyes */
+      --muted:     #7a7890;   /* Secondary text — gray-purple, for subtitles */
+      --border:    rgba(123,94,167,0.18);  /* Semi-transparent purple border */
+      --glow:      rgba(123,94,167,0.25);  /* Purple glow for box-shadows */
+    }
+
+    /* ── RESET ─────────────────────────────────────────────────
+       By default, browsers add their own margins/padding to elements.
+       This removes all of that so we start from zero.
+       * means "apply to every single element"
+       *::before and *::after are invisible helper elements CSS can create
+       box-sizing: border-box → padding doesn't ADD to element size (more predictable)
+    ───────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* Makes clicking nav links scroll smoothly instead of jumping instantly */
+    html { scroll-behavior: smooth; }
+
+    /* ── BODY (the whole page) ──────────────────────────────────
+       Sets the global defaults that everything inherits
+    ───────────────────────────────────────────────────────────── */
+    body {
+      background: var(--bg);           /* Dark background from our variables */
+      color: var(--text);              /* Default text color (off-white) */
+      font-family: 'DM Mono', monospace; /* Default font for all text */
+      font-size: 15px;                 /* Base font size */
+      line-height: 1.7;               /* Space between lines (1.7x the font size) */
+      overflow-x: hidden;             /* Prevents horizontal scrollbar from appearing */
+    }
+
+    /* ── NOISE OVERLAY ─────────────────────────────────────────
+       This adds a subtle film grain effect over the ENTIRE page.
+       body::before creates an invisible overlay element on top of everything.
+       The background-image is an SVG filter (fractalNoise) encoded as a URL.
+       It makes the page feel less "flat" and more tactile/premium.
+       pointer-events: none → the overlay doesn't block mouse clicks
+       z-index: 9999 → sits on top of everything visually
+    ───────────────────────────────────────────────────────────── */
+    body::before {
+      content: '';          /* Required for ::before to appear — even if empty */
+      position: fixed;      /* Stays in place even when you scroll */
+      inset: 0;             /* Shorthand for: top:0; right:0; bottom:0; left:0 */
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; /* Clicks pass through — doesn't interfere with the page */
+      z-index: 9999;        /* Always on top visually */
+      opacity: .4;          /* 40% visible — subtle, not distracting */
+    }
+
+    /* ── CUSTOM SCROLLBAR ──────────────────────────────────────
+       Only works in Chrome/Edge (webkit browsers).
+       Makes the scrollbar thin and purple to match our theme.
+    ───────────────────────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; }                              /* Thin scrollbar */
+    ::-webkit-scrollbar-track { background: var(--bg); }            /* Track = dark bg */
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; } /* Handle = purple */
+
+
+    /* ══════════════════════════════════════════════════════════
+       NAVIGATION BAR
+       ══════════════════════════════════════════════════════════ */
+
+    nav {
+      position: fixed;      /* Stays at top even when scrolling */
+      top: 0; left: 0; right: 0; /* Sticks to top edge, full width */
+      z-index: 100;         /* Sits above all page content */
+      display: flex;        /* Makes children sit side by side */
+      justify-content: space-between; /* Logo left, links right */
+      align-items: center;  /* Vertically centers items */
+      padding: 1.2rem 3rem; /* Space inside: top/bottom 1.2rem, left/right 3rem */
+      background: rgba(10,10,15,0.85); /* Dark bg at 85% opacity = slightly see-through */
+      backdrop-filter: blur(16px); /* Blurs what's BEHIND the nav (frosted glass effect) */
+      border-bottom: 1px solid var(--border); /* Subtle purple line at the bottom */
+    }
+
+    /* The "KDK" logo text in the nav */
+    .nav-logo {
+      font-family: 'Syne', sans-serif; /* Bold geometric font */
+      font-weight: 800;               /* Extra bold */
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;         /* Slight spacing between letters */
+      color: var(--accent3);          /* Light lavender color */
+      text-decoration: none;          /* Removes the default underline from links */
+    }
+
+    /* The list of navigation links (About, Skills, Projects, Contact) */
+    .nav-links {
+      display: flex;        /* Links sit side by side */
+      gap: 2.5rem;          /* Space between each link */
+      list-style: none;     /* Removes default bullet points from <ul> */
+    }
+
+    /* Style for each individual nav link */
+    .nav-links a {
+      color: var(--muted);            /* Gray by default */
+      text-decoration: none;          /* No underline */
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;         /* Spaced out letters — looks clean for uppercase */
+      text-transform: uppercase;      /* Forces ALL CAPS */
+      transition: color .2s;          /* Color change animates over 0.2 seconds */
+    }
+
+    /* When you hover over a nav link, it turns light purple */
+    .nav-links a:hover { color: var(--accent3); }
+
+
+    /* ══════════════════════════════════════════════════════════
+       SECTIONS (global rules for all <section> elements)
+       ══════════════════════════════════════════════════════════ */
+
+    section {
+      padding: 7rem 3rem;     /* Lots of breathing room top/bottom */
+      max-width: 1100px;      /* Never wider than 1100px */
+      margin: 0 auto;         /* Centers the section horizontally on wide screens */
+    }
+
+
+    /* ══════════════════════════════════════════════════════════
+       HERO SECTION (the first big screen you see)
+       ══════════════════════════════════════════════════════════ */
+
+    #hero {
+      min-height: 100vh;    /* At minimum, fills the full viewport height (100vh = 100% of screen height) */
+      display: flex;        /* Enables flexbox */
+      flex-direction: column; /* Stack children vertically */
+      justify-content: center; /* Centers content vertically */
+      padding-top: 6rem;    /* Extra top padding so content doesn't hide behind the fixed nav */
+      position: relative;   /* Required so child elements can use position: absolute */
+    }
+
+    /* The small label above the name: "⬡ Available for collaboration" */
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 1.5rem;
+      opacity: 0;           /* STARTS INVISIBLE */
+      /* animation: name duration easing fill-mode delay
+         fadeUp = the animation name (defined at bottom of CSS)
+         .6s    = takes 0.6 seconds
+         ease   = starts fast, slows down
+         forwards = stays at the END state after finishing
+         .2s    = WAITS 0.2 seconds before starting */
+      animation: fadeUp .6s ease forwards .2s;
+    }
+
+    /* The big name "KinoDesKats" */
+    .hero-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      /* clamp(min, preferred, max)
+         → minimum 3rem, ideally 8% of viewport width, maximum 6.5rem
+         This makes the font size fluid — scales with screen size */
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      line-height: 1.0;           /* Tight line spacing for big headings */
+      letter-spacing: -0.02em;   /* Slightly tighter letters — looks more premium */
+      color: var(--text);
+      opacity: 0;                 /* Starts invisible, fades in */
+      animation: fadeUp .7s ease forwards .4s; /* Starts 0.4s after page load */
+    }
+
+    /* The "DesKats" part of the name — gets the gradient treatment */
+    .hero-name span {
+      /* Creates a purple-to-lavender gradient */
+      background: linear-gradient(135deg, var(--accent2) 0%, var(--accent3) 100%);
+      /* These 3 lines together make the gradient apply TO THE TEXT, not the background */
+      -webkit-background-clip: text;       /* Chrome/Safari */
+      -webkit-text-fill-color: transparent; /* Makes text transparent so gradient shows */
+      background-clip: text;               /* Standard version */
+    }
+
+    /* The subtitle text below the name */
+    .hero-role {
+      font-size: 1rem;
+      color: var(--muted);      /* Gray — less important than the name */
+      margin-top: 1.5rem;
+      max-width: 520px;         /* Doesn't stretch too wide — easier to read */
+      opacity: 0;
+      animation: fadeUp .7s ease forwards .6s; /* Starts 0.6s after load */
+    }
+
+    /* The two buttons container */
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      opacity: 0;
+      animation: fadeUp .7s ease forwards .8s; /* Last to appear — 0.8s delay */
+    }
+
+    /* ── BUTTONS ────────────────────────────────────────────────
+       .btn = shared styles for ALL buttons
+       .btn-primary = the filled purple button
+       .btn-ghost   = the transparent outlined button
+    ───────────────────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;   /* Allows icon + text to sit side by side */
+      align-items: center;    /* Vertically centers icon and text */
+      gap: .5rem;             /* Space between icon and text */
+      padding: .75rem 1.6rem; /* Inner spacing */
+      border-radius: 4px;     /* Slightly rounded corners */
+      font-family: 'DM Mono', monospace;
+      font-size: .8rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      text-decoration: none;  /* No underline (it's an <a> tag styled as button) */
+      cursor: pointer;        /* Shows hand cursor on hover */
+      transition: all .2s;    /* ALL property changes animate smoothly */
+    }
+
+    /* Filled purple button */
+    .btn-primary {
+      background: var(--accent); /* Solid purple */
+      color: #fff;
+      border: none;
+    }
+
+    /* On hover: lighter purple, lifts up 2px, glows */
+    .btn-primary:hover {
+      background: var(--accent2);
+      transform: translateY(-2px);        /* Moves up 2px — feels interactive */
+      box-shadow: 0 8px 24px var(--glow); /* Purple shadow beneath */
+    }
+
+    /* Transparent button with purple border */
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent3);
+      border: 1px solid var(--border); /* Semi-transparent purple border */
+    }
+
+    /* On hover: border gets more visible, lifts up */
+    .btn-ghost:hover { border-color: var(--accent2); transform: translateY(-2px); }
+
+    /* ── HERO BACKGROUND GRID ───────────────────────────────────
+       The faint dot-grid pattern on the right side of the hero.
+       It's a purely decorative element — positioned absolutely.
+    ───────────────────────────────────────────────────────────── */
+    .hero-grid {
+      position: absolute;   /* Positioned relative to #hero (which has position:relative) */
+      right: 0;             /* Hugs the right edge */
+      top: 50%;
+      transform: translateY(-50%); /* Vertically centered */
+      width: 340px; height: 340px;
+      opacity: .07;         /* Very faint — just 7% visible */
+      /* Two overlapping gradients create a grid:
+         First: horizontal lines (1px purple line, then transparent)
+         Second: vertical lines (same but rotated 90deg)
+         background-size: 34px 34px = grid cell size */
+      background-image:
+        linear-gradient(var(--accent) 1px, transparent 1px),
+        linear-gradient(90deg, var(--accent) 1px, transparent 1px);
+      background-size: 34px 34px;
+      /* mask-image fades the grid out from center to edges (ellipse shape) */
+      mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+      pointer-events: none; /* Decorative only, doesn't block clicks */
+    }
+
+
+    /* ══════════════════════════════════════════════════════════
+       ABOUT SECTION
+       ══════════════════════════════════════════════════════════ */
+
+    /* Adds a thin purple line at the top to separate sections */
+    #about { border-top: 1px solid var(--border); }
+
+    /* The small "// about" label at the top of each section */
+    .section-label {
+      font-size: .7rem;
+      letter-spacing: .22em;    /* Very wide spacing — looks like a code comment */
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 1rem;
+    }
+
+    /* Two-column layout: text on left, stat cards on right */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* Two equal columns */
+      gap: 4rem;                      /* Big gap between columns */
+      align-items: start;             /* Align to top (not stretched) */
+      margin-top: 2.5rem;
+    }
+
+    /* The heading inside the about text column */
+    .about-text h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1.2rem;
+      color: var(--text);
+    }
+
+    /* The paragraph text in about */
+    .about-text p {
+      color: var(--muted);   /* Slightly gray — secondary text */
+      font-size: .9rem;
+      line-height: 1.85;     /* Generous line spacing for readability */
+    }
+
+    /* The 2x2 grid of stat cards on the right */
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* 2 cards per row */
+      gap: 1.2rem;
+    }
+
+    /* Individual stat card (e.g. "3rd / Year — Mechanical Engineering") */
+    .stat-card {
+      background: var(--bg2);          /* Slightly lighter than page bg */
+      border: 1px solid var(--border); /* Subtle purple border */
+      border-radius: 8px;
+      padding: 1.4rem 1.2rem;
+      /* transition lists what animates and how fast */
+      transition: border-color .2s, transform .2s;
+    }
+
+    /* On hover: purple border appears + card floats up */
+    .stat-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+    /* The big number/text in the card (e.g. "3rd", "v4") */
+    .stat-number {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent2); /* Purple */
+      line-height: 1;
+    }
+
+    /* The small label below the number */
+    .stat-label {
+      font-size: .72rem;
+      color: var(--muted);
+      margin-top: .4rem;
+      letter-spacing: .05em;
+    }
+
+
+    /* ══════════════════════════════════════════════════════════
+       SKILLS SECTION
+       ══════════════════════════════════════════════════════════ */
+
+    #skills { border-top: 1px solid var(--border); }
+
+    .skills-heading {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Auto-filling grid: creates as many columns as fit, each at least 200px wide */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Each skill pill (dot + label) */
+    .skill-item {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem 1.2rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .skill-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    /* The small purple circle before each skill name */
+    .skill-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;          /* 50% border-radius = perfect circle */
+      background: var(--accent2);
+      flex-shrink: 0;              /* Prevents the dot from shrinking */
+    }
+
+    .skill-name { font-size: .85rem; color: var(--text); }
+
+
+    /* ══════════════════════════════════════════════════════════
+       PROJECTS SECTION
+       ══════════════════════════════════════════════════════════ */
+
+    #projects { border-top: 1px solid var(--border); }
+
+    .projects-heading {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 2.5rem;
+    }
+
+    /* The project card container */
+    .project-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.5rem;
+      position: relative;   /* Needed for the ::before accent line */
+      overflow: hidden;     /* Clips the ::before line to the card's rounded corners */
+      transition: border-color .25s, transform .25s, box-shadow .25s;
+    }
+
+    .project-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);          /* Floats up more than other cards */
+      box-shadow: 0 16px 48px var(--glow);  /* Stronger purple glow */
+    }
+
+    /* The colored line that appears at the TOP of the card on hover */
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;  /* Spans full width at the very top */
+      height: 2px;                /* Thin line */
+      background: linear-gradient(90deg, var(--accent), var(--accent3)); /* Purple gradient */
+      opacity: 0;                 /* Hidden by default */
+      transition: opacity .25s;
+    }
+    .project-card:hover::before { opacity: 1; } /* Appears on hover */
+
+    /* The "Python Tool" badge */
+    .project-tag {
+      display: inline-block;
+      font-size: .68rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      background: rgba(123,94,167,0.12); /* Very transparent purple bg */
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: .25rem .65rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .project-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: .8rem;
+      color: var(--text);
+    }
+
+    .project-desc {
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.8;
+      margin-bottom: 1.6rem;
+    }
+
+    /* The row of tech badges (Python, pandas, etc.) */
+    .project-tech {
+      display: flex;
+      flex-wrap: wrap;  /* Wraps to next line if too many badges */
+      gap: .5rem;
+      margin-bottom: 1.8rem;
+    }
+
+    /* Individual tech badge */
+    .tech-badge {
+      font-size: .72rem;
+      color: var(--accent3);
+      background: rgba(167,139,218,.07); /* Very faint purple background */
+      border: 1px solid rgba(167,139,218,.2);
+      border-radius: 3px;
+      padding: .2rem .6rem;
+    }
+
+    /* Container for the "View on GitHub" link */
+    .project-links { display: flex; gap: 1rem; }
+
+    /* The GitHub link with icon */
+    .project-link {
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      text-decoration: none;
+      display: flex; align-items: center; gap: .4rem; /* Icon + text side by side */
+      transition: color .2s;
+    }
+    .project-link:hover { color: var(--accent3); }
+    .project-link svg { width: 14px; height: 14px; } /* The GitHub SVG icon size */
+
+
+    /* ══════════════════════════════════════════════════════════
+       CONTACT SECTION
+       ══════════════════════════════════════════════════════════ */
+
+    #contact {
+      border-top: 1px solid var(--border);
+      text-align: center; /* Centers all text inside */
+    }
+
+    .contact-heading {
+      font-family: 'Syne', sans-serif;
+      /* clamp again: fluid font size between 2rem and 3.5rem */
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+      line-height: 1.1;
+    }
+
+    /* "work together" gets the gradient treatment */
+    .contact-heading span {
+      background: linear-gradient(135deg, var(--accent2), var(--accent3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .contact-sub {
+      color: var(--muted);
+      font-size: .9rem;
+      margin-bottom: 2.5rem;
+    }
+
+    /* The clickable email link */
+    .contact-email {
+      display: inline-flex; align-items: center; gap: .6rem; /* Icon + email text */
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      color: var(--accent3);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border); /* Underline is a border, not text-decoration */
+      padding-bottom: .3rem;
+      transition: border-color .2s, color .2s;
+    }
+    .contact-email:hover { border-color: var(--accent2); color: #fff; }
+
+
+    /* ══════════════════════════════════════════════════════════
+       FOOTER
+       ══════════════════════════════════════════════════════════ */
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between; /* Text left, text right */
+      align-items: center;
+      max-width: 1100px;
+      margin: 0 auto; /* Centered on wide screens */
+    }
+
+    .footer-text { font-size: .75rem; color: var(--muted); }
+    .footer-dot { color: var(--accent2); } /* The · separator dot */
+
+
+    /* ══════════════════════════════════════════════════════════
+       ANIMATIONS
+       ══════════════════════════════════════════════════════════ */
+
+    /* Define the "fadeUp" animation:
+       @keyframes = defines what happens at each stage
+       from = starting state (invisible, 24px below final position)
+       to   = ending state (fully visible, normal position) */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SCROLL REVEAL ──────────────────────────────────────────
+       Elements with class "reveal" start hidden and below their position.
+       JavaScript adds the "visible" class when you scroll to them.
+       The transition makes the appearance animate smoothly.
+    ───────────────────────────────────────────────────────────── */
+    .reveal {
+      opacity: 0;                        /* Start invisible */
+      transform: translateY(28px);       /* Start 28px below final position */
+      transition: opacity .6s ease, transform .6s ease; /* Smooth 0.6s animation */
+    }
+
+    /* When JS adds "visible" class, the element fades into place */
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+
+    /* ── CURSOR GLOW ────────────────────────────────────────────
+       A large soft circle that follows your mouse cursor.
+       Creates a subtle "light source" that follows the mouse.
+       JavaScript updates its position every time the mouse moves.
+    ───────────────────────────────────────────────────────────── */
+    .cursor-glow {
+      position: fixed;           /* Always stays relative to viewport */
+      width: 300px; height: 300px;
+      border-radius: 50%;        /* Perfect circle */
+      /* Radial gradient: purple at center, fades to transparent at edges */
+      background: radial-gradient(circle, rgba(123,94,167,.08) 0%, transparent 70%);
+      pointer-events: none;      /* Doesn't block any clicks */
+      transform: translate(-50%, -50%); /* Centers the circle on the cursor point */
+      transition: left .1s, top .1s;   /* Very slight lag — feels natural */
+      z-index: 0;
+    }
+
+
+    /* ══════════════════════════════════════════════════════════
+       RESPONSIVE DESIGN (Mobile)
+       @media = "apply these rules ONLY when screen is ≤768px wide"
+       This is how the page adapts to phones/tablets.
+       ══════════════════════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }        /* Less nav padding on mobile */
+      .nav-links { display: none; }        /* Hide nav links on small screens */
+      section { padding: 5rem 1.5rem; }   /* Less section padding on mobile */
+      .about-grid { grid-template-columns: 1fr; gap: 2.5rem; } /* Stack columns vertically */
+      .hero-grid { display: none; }        /* Hide decorative grid on mobile */
+      footer { flex-direction: column; gap: 1rem; text-align: center; } /* Stack footer */
+    }
+
+  </style>
+</head>
+
+
+<!-- ============================================================
+     BODY SECTION
+     Everything visible on the page lives here.
+     HTML elements are like boxes — they can contain other boxes.
+     ============================================================ -->
+<body>
+
+  <!-- ── CURSOR GLOW ELEMENT ─────────────────────────────────────
+       An empty div — it has no content.
+       CSS makes it a big blurry circle, JavaScript moves it with the mouse.
+       id="cursorGlow" lets JavaScript find it easily.
+  ─────────────────────────────────────────────────────────────── -->
+  <div class="cursor-glow" id="cursorGlow"></div>
+
+
+  <!-- ── NAVIGATION BAR ──────────────────────────────────────────
+       <nav> is a semantic HTML tag (tells browsers "this is navigation")
+       It's fixed to the top of the screen (CSS handles this)
+  ─────────────────────────────────────────────────────────────── -->
+  <nav>
+    <!-- Logo: clicking it jumps to #hero (the top of the page) -->
+    <a href="#hero" class="nav-logo">KDK</a>
+
+    <!-- <ul> = unordered list, <li> = list item, <a> = link
+         href="#about" means: jump to the element with id="about" -->
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+
+  <!-- ── HERO SECTION ────────────────────────────────────────────
+       id="hero" — the # anchor so nav link works
+       The first thing visitors see. Full screen height.
+  ─────────────────────────────────────────────────────────────── -->
+  <section id="hero">
+
+    <!-- Decorative background grid (purely visual, no content) -->
+    <div class="hero-grid"></div>
+
+    <!-- Small label above the name — fades in first -->
+    <p class="hero-eyebrow">⬡ Available for collaboration</p>
+
+    <!-- Your name — the biggest element on the page
+         <br/> = line break (forces "DesKats" onto a new line)
+         <span> wraps "DesKats" so CSS can apply the gradient to it only -->
+    <h1 class="hero-name">Kino<br/><span>DesKats</span></h1>
+
+    <!-- Subtitle / one-liner -->
+    <p class="hero-role">Engineering Student | Builder & Problem Solver — turning real-world problems into working Python tools and data-driven solutions.</p>
+
+    <!-- Two call-to-action buttons -->
+    <div class="hero-cta">
+      <!-- Primary button: links to #projects -->
+      <a href="#projects" class="btn btn-primary">View Projects</a>
+      <!-- Ghost button: links to #contact -->
+      <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+    </div>
+
+  </section>
+
+
+  <!-- ── ABOUT SECTION ───────────────────────────────────────────
+       class="reveal" on elements = they start hidden
+       JavaScript will add class="visible" when user scrolls to them
+  ─────────────────────────────────────────────────────────────── -->
+  <section id="about">
+
+    <!-- Small code-comment style label -->
+    <p class="section-label reveal">// about</p>
+
+    <!-- Two-column grid: text left, stat cards right -->
+    <div class="about-grid">
+
+      <!-- Left column: your story -->
+      <div class="about-text reveal">
+        <h2>Engineer who<br/>builds things that<br/>actually work.</h2>
+        <p>3rd-year Mechanical Engineering student based in Croatia. I build Python tools, automate workflows, and apply data analysis to real engineering and fitness problems. I'm on a path toward research, teaching, and building scalable technical systems.</p>
+      </div>
+
+      <!-- Right column: 4 stat cards in a 2x2 grid -->
+      <div class="about-stats reveal">
+        <div class="stat-card">
+          <div class="stat-number">3rd</div>
+          <div class="stat-label">Year — Mechanical Engineering</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">4+</div>
+          <div class="stat-label">Python projects shipped</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">v4</div>
+          <div class="stat-label">Current gym tool version</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">∞</div>
+          <div class="stat-label">Problems left to solve</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ── SKILLS SECTION ──────────────────────────────────────────
+       A grid of skill pills, each with a purple dot and label
+  ─────────────────────────────────────────────────────────────── -->
+  <section id="skills">
+    <p class="section-label reveal">// skills</p>
+    <h2 class="skills-heading reveal">What I work with</h2>
+
+    <div class="skills-grid">
+      <!-- Each skill: a dot + text inside a card -->
+      <div class="skill-item reveal"><div class="skill-dot"></div><span class="skill-name">Python</span></div>
+      <div class="skill-item reveal"><div class="skill-dot"></div><span class="skill-name">Excel Automation</span></div>
+      <div class="skill-item reveal"><div class="skill-dot"></div><span class="skill-name">Data Analysis</span></div>
+      <div class="skill-item reveal"><div class="skill-dot"></div><span class="skill-name">pandas & openpyxl</span></div>
+      <div class="skill-item reveal"><div class="skill-dot"></div><span class="skill-name">CAD (Engineering)</span></div>
+      <div class="skill-item reveal"><div class="skill-dot"></div><span class="skill-name">Coaching & Teaching</span></div>
+      <div class="skill-item reveal"><div class="skill-dot"></div><span class="skill-name">AI Tools</span></div>
+      <div class="skill-item reveal"><div class="skill-dot"></div><span class="skill-name">GitHub</span></div>
+    </div>
+  </section>
+
+
+  <!-- ── PROJECTS SECTION ────────────────────────────────────────
+       One project card. Add more by duplicating the .project-card div.
+  ─────────────────────────────────────────────────────────────── -->
+  <section id="projects">
+    <p class="section-label reveal">// projects</p>
+    <h2 class="projects-heading reveal">Things I've built</h2>
+
+    <!-- PROJECT CARD — duplicate this entire block to add more projects -->
+    <div class="project-card reveal">
+
+      <!-- Badge tag — change text to match project type -->
+      <span class="project-tag">Python Tool</span>
+
+      <!-- Project title -->
+      <h3 class="project-title">Gym Data Organizer</h3>
+
+      <!-- Project description -->
+      <p class="project-desc">
+        A Python-based training tracker that processes Excel gym logs, automatically detects session types (Push / Pull / Legs) via exercise fingerprinting, groups data into half-cycles, and generates progressive overload targets, progress tracking, and nutrition summaries. Built through 4 iterative versions for personal use and a small online coaching operation.
+      </p>
+
+      <!-- Tech stack badges -->
+      <div class="project-tech">
+        <span class="tech-badge">Python</span>
+        <span class="tech-badge">pandas</span>
+        <span class="tech-badge">openpyxl</span>
+        <span class="tech-badge">Excel Automation</span>
+        <span class="tech-badge">Data Analysis</span>
+      </div>
+
+      <!-- Link to GitHub repo — REPLACE href="#" with your actual GitHub URL -->
+      <div class="project-links">
+        <a href="#" class="project-link">
+          <!-- SVG = vector icon (the GitHub logo). It's drawn with math, not pixels.
+               viewBox defines the coordinate space, stroke draws the lines -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>
+          </svg>
+          View on GitHub
+        </a>
+      </div>
+
+    </div>
+    <!-- END PROJECT CARD — paste another one here for your next project -->
+
+  </section>
+
+
+  <!-- ── CONTACT SECTION ─────────────────────────────────────────
+       Centered text, email link at the bottom
+  ─────────────────────────────────────────────────────────────── -->
+  <section id="contact">
+    <p class="section-label reveal">// contact</p>
+
+    <!-- "work together" is wrapped in <span> to get the gradient color -->
+    <h2 class="contact-heading reveal">Let's <span>work together</span></h2>
+
+    <p class="contact-sub reveal">Open to research collaborations, tutoring, and Python project work.</p>
+
+    <!-- mailto: link — clicking opens the user's email app automatically
+         REPLACE both "your@email.com" with your real email -->
+    <a href="mailto:your@email.com" class="contact-email reveal">
+      <!-- Email envelope SVG icon -->
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+        <polyline points="22,6 12,13 2,6"/>
+      </svg>
+      your@email.com
+    </a>
+  </section>
+
+
+  <!-- ── FOOTER ──────────────────────────────────────────────────
+       Simple two-column footer with copyright and location
+  ─────────────────────────────────────────────────────────────── -->
+  <footer>
+    <p class="footer-text">© 2025 KinoDesKats <span class="footer-dot">·</span> Built with HTML & CSS</p>
+    <p class="footer-text">Mechanical Engineering <span class="footer-dot">·</span> Croatia</p>
+  </footer>
+
+
+  <!-- ============================================================
+       JAVASCRIPT
+       Runs after the page loads. Handles two things:
+       1. Scroll Reveal — watches elements and adds "visible" class
+       2. Cursor Glow  — moves the purple circle with the mouse
+       ============================================================ -->
+  <script>
+
+    // ── SCROLL REVEAL ──────────────────────────────────────────
+    // IntersectionObserver watches elements and fires a callback
+    // when they enter or leave the viewport (visible screen area)
+
+    const observer = new IntersectionObserver((entries) => {
+      // "entries" = list of elements being observed
+      entries.forEach(e => {
+        // e.isIntersecting = true when the element is visible on screen
+        if (e.isIntersecting) {
+          // Add "visible" class → triggers the CSS transition (fadeUp)
+          e.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 }); // Fire when 10% of the element is visible
+
+    // Find ALL elements with class "reveal" and start watching them
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+
+    // ── CURSOR GLOW ────────────────────────────────────────────
+    // Get the cursor glow div by its id
+    const glow = document.getElementById('cursorGlow');
+
+    // Every time the mouse moves, update the glow circle position
+    document.addEventListener('mousemove', e => {
+      // e.clientX / e.clientY = mouse coordinates relative to the screen
+      glow.style.left = e.clientX + 'px'; // Move circle horizontally
+      glow.style.top  = e.clientY + 'px'; // Move circle vertically
+      // The CSS "transform: translate(-50%, -50%)" centers the circle on the cursor
+    });
+
+  </script>
+
+</body>
+</html>
